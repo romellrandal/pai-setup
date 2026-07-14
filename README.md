@@ -14,7 +14,7 @@ This is different. PAI runs continuously on a Linux VPS. It knows your goals, yo
 
 The underlying model is Claude. The infrastructure is the build.
 
-Two alternatives were considered before landing here. Hermes is a multi-agent orchestration layer — powerful, but it solves a coordination problem. The constraint at the start was not coordination, it was memory and action. Building orchestration on top of nothing would have been engineering for a problem that didn't exist yet. Using Claude directly via the API was the other option — faster to start, but no persistent context, no file system access, no always-on daemon. PAI provided the scaffolding that neither alternative had: a structured way to hold life context and act on it continuously.
+Two alternatives were considered before landing here. Hermes is a multi-agent orchestration layer that solves a coordination problem. The constraint at the start was not coordination, it was memory and action. Building orchestration on top of nothing would have been engineering for a problem that didn't exist yet. Using Claude directly via the API was the other option — faster to start, but no persistent context, no file system access, no always-on daemon. PAI provided the scaffolding that neither alternative had: a structured way to hold life context and act on it continuously.
 
 ---
 
@@ -111,7 +111,7 @@ Each persona (Writer, Editor, Publisher) is composed fresh per run via a `Compos
 
 ## Lessons Learned
 
-These are the real failure modes from running an always-on autonomous system. Not edge cases. Cost of entry.
+These are the real failure modes from running an always-on autonomous system. I spent more time evaluating and I look it as my cost of learning and improving my taste.
 
 **Silent file failures**
 The daemon ran inside its own config directory. Claude Code's protection layer blocked every file write at that path, including Bash. The system held a perfect conversation and couldn't act on any of it. The fix: restructure the directory layout and update settings permissions. Time lost: most of a day, because there was no error surfaced.
@@ -124,9 +124,6 @@ Saying "that's done" in Telegram did not update the todo file. The system read t
 
 **Input channels that lose data silently**
 Live check-in responses and reflections in Telegram were not written anywhere. They existed in the chat and were lost between sessions. The most common input channel was the one with no persistence.
-
-**Config that works on desktop, breaks in production**
-Voice dispatch worked in the dev environment and failed headless on the VPS. Wrong audio device in config. The system that needed to work while you were away was the one that wasn't tested in that context.
 
 **The pattern across all of them:** automated systems don't fail loudly. They log success and deliver nothing. Build observability in from the start, not after the third silent failure.
 
