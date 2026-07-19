@@ -67,45 +67,9 @@ PULSE is the automation layer. It runs scheduled jobs defined in `PULSE.toml` an
 | `daily-checkin` | 9:00 PM PT | 3-question mental state and energy check-in. Responses logged to journal. |
 | `telos-reminder` | 9:00 AM + 2:00 PM PT | Sends priority stack and active 12-month goals. Keeps the big picture visible mid-day. |
 | `supernote-ingest` | Midnight PT | Pulls new handwritten journal pages from Supernote Cloud, OCRs via Claude Vision, routes todos and mental state entries automatically. |
-| `sync-hermes-context` | 1:00 AM PT | Reads current PAI state files and regenerates context for Hermes (a separate WhatsApp-based agent layer). No Claude calls, fast and cheap. |
-| `content-mine-claude` | Monday 8:00 AM PT | Scout: mines new LinkedIn content ideas from internal logs and external trend data. Appends to content queue. |
+| `sync-hermes-context` | 1:00 AM PT | Reads current PAI state files and regenerates context for Hermes. The plan is to use Hermes in the future for orchestration for workflows.|
+| `content-mine-claude` | Monday 8:00 AM PT | Scout: mines new content ideas from internal logs and external trend data. Appends to content queue. |
 | `content-draft-claude` | Tue + Fri 7:00 AM PT | Writer, Editor, Publisher: drafts one queue item per run via three sequential Claude subprocesses. Scored against a voice rubric. Delivers final draft via Telegram for review. |
-
----
-
-## LinkedIn Content Pipeline
-
-The most complex pipeline in the system. Runs fully automated on a Tue/Fri cadence.
-
-```
-Monday 8am                     Tuesday / Friday 7am
-      |                                  |
-  [Scout]                    [Writer] -> [Editor] -> [Publisher]
-      |                                  |
-      |                                  |
-Mines ideas from:            Picks oldest "raw" item from queue
-  - Internal logs             Drafts using voice rules + skeleton
-  - PAI_LOG [LinkedIn] tags   Scores 1-5 on 6 rubric criteria
-  - Career captures           Quality gate: score < 24/30 triggers
-  - External trend data         one revision cycle
-      |                       Publisher strips markdown, polishes
-      v                                  |
-content-queue-claude.json               v
-(append-only, never touches    DRAFTS/claude/{id}-{date}.md
- master queue)                 + Telegram message for copy-paste
-```
-
-**Scoring rubric (Editor persona, 1-5 each, max 30):**
-- Hook strength
-- Voice fidelity
-- Builder-proof (real evidence, not commentary)
-- Segmentation (why this matters, by reader type)
-- Audience fit
-- CTA specificity
-
-Posts scoring below 24/30 get one automated revision cycle before delivery. The script runs the deterministic markdown sanitizer on top of the model output because LinkedIn renders no markdown.
-
-Each persona (Writer, Editor, Publisher) is composed fresh per run via a `ComposeAgent` tool with distinct trait sets. They run with `--tools ""` so the script owns every file write.
 
 ---
 
@@ -131,7 +95,7 @@ Live check-in responses and reflections in Telegram were not written anywhere. T
 
 ## What's Next
 
-- Supernote nightly pipeline (handwritten journal OCR to TODOS + JOURNAL, fully automated)
+- Daily handwritten notes nightly pipeline (handwritten journal OCR to TODOS + JOURNAL).
 - Content calendar planning (scheduling drafted posts, not just producing them)
 - Hermes expansion (WhatsApp-based agent layer for real-time orchestration)
 
